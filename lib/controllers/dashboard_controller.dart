@@ -20,10 +20,16 @@ class DashboardController extends GetxController {
 
   void selectFromStop(String stop) {
     fromStop.value = stop;
+    if (toStop.value == stop) {
+      toStop.value = '';
+    }
   }
 
   void selectToStop(String stop) {
     toStop.value = stop;
+    if (fromStop.value == stop) {
+      fromStop.value = '';
+    }
   }
 
   void setPassengerCount(String passengers) {

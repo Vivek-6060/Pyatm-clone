@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../controllers/dashboard_controller.dart';
 import 'select_stop_screen.dart';
+import 'ticket_receipt_screen.dart';
 
 class BuyCityBusTicketScreen extends StatelessWidget {
   const BuyCityBusTicketScreen({super.key});
@@ -189,7 +190,20 @@ class BuyCityBusTicketScreen extends StatelessWidget {
                   Obx(() {
                     final isReady = controller.isBusTicketReady;
                     return GestureDetector(
-                      onTap: isReady ? () => _handleBuyTicket(context, controller) : null,
+                      onTap: isReady ? () {
+                        final String from = controller.fromStop.value;
+                        final String to = controller.toStop.value;
+                        int pricePerTicket = 12;
+                        if (from == 'Umra Gaam' && (to == 'Pal R.T.O.' || to == 'S.V.N.I.T.' || to.startsWith('S.V.N.I.T.'))) {
+                          pricePerTicket = 4;
+                        }
+                        Get.to(() => TicketReceiptScreen(
+                          fromStop: from,
+                          toStop: to,
+                          passengerCount: controller.passengerCount.value,
+                          ticketPrice: pricePerTicket,
+                        ));
+                      } : null,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         height: 48,
@@ -283,12 +297,15 @@ class BuyCityBusTicketScreen extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Icon(
-                        Icons.arrow_forward,
-                        color: Colors.black,
-                        size: 15,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: Text(
+                        '→',
+                        style: GoogleFonts.inter(
+                          color: Colors.black54,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                     Text(
@@ -354,7 +371,7 @@ class BuyCityBusTicketScreen extends StatelessWidget {
                 hasValue ? value : placeholder,
                 style: GoogleFonts.inter(
                   color: hasValue ? Colors.black : const Color(0xFF9CA3AF),
-                  fontSize: 16,
+                  fontSize: 18,
                   fontWeight: hasValue ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
@@ -406,7 +423,7 @@ class BuyCityBusTicketScreen extends StatelessWidget {
                   value,
                   style: GoogleFonts.inter(
                     color: Colors.black,
-                    fontSize: 16,
+                    fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -499,60 +516,4 @@ class BuyCityBusTicketScreen extends StatelessWidget {
     );
   }
 
-  void _handleBuyTicket(BuildContext context, DashboardController controller) {
-    // Show a premium native success confirmation toast or dialog
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            const Icon(Icons.check_circle, color: Color(0xFF00B9F5), size: 28),
-            const SizedBox(width: 8),
-            Text(
-              'Ticket Booking',
-              style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black),
-            ),
-          ],
-        ),
-        content: Text(
-          'Confirm bus ticket for ${controller.passengerCount.value} from "${controller.fromStop.value}" to "${controller.toStop.value}"?',
-          style: GoogleFonts.inter(color: Colors.black87, fontSize: 14, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(
-              'Cancel',
-              style: GoogleFonts.inter(color: Colors.grey.shade600, fontWeight: FontWeight.bold),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Get.back();
-              Get.snackbar(
-                'Success',
-                'Ticket booked successfully!',
-                snackPosition: SnackPosition.BOTTOM,
-                backgroundColor: const Color(0xFF00B9F5),
-                colorText: Colors.white,
-                borderRadius: 8,
-                margin: const EdgeInsets.all(12),
-                duration: const Duration(seconds: 3),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF00B9F5),
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: Text(
-              'Confirm',
-              style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

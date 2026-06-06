@@ -22,32 +22,65 @@ class _SelectStopScreenState extends State<SelectStopScreen> {
 
   bool _isFromFocused = true;
 
-  // Master list of Surat stops/areas
+  // Master list of Surat stops/areas (extensive Surat BRTS stops)
   final List<String> _suratStops = [
-    'Umra Naka',
+    'Adajan Gam',
+    'Adajan Patia',
+    'Althan Depot Terminal',
+    'Amezhia Park',
+    'Athwa Gate',
+    'Bhagwati Industrial Estate',
+    'Bharimata Limbayat',
+    'Bhatar Char Rasta',
+    'Bhestan Naher',
+    'Bhuiya Nagar',
+    'Bhulka Vihar School',
+    'Chowk Bazar',
+    'Community Hall Utran',
+    'Dindoli Gam',
+    'Gora Champa',
+    'Jahangirpura Community Hall',
+    'Joganiya Mata Mandir',
+    'Kadodara Junction',
+    'Kamrej Terminal',
+    'Kargil Chowk',
+    'Katargam Darwaja',
+    'Kharwar Nagar',
+    'Kosad Depot',
+    'Kosad EWS H2',
+    'ONGC Colony',
+    'Pal Haveli',
+    'Pal R.T.O.',
+    'Lancers School',
+    'Pandesara GIDC',
+    'Parvat Patiya',
+    'Piplod',
+    'Puna Gam',
+    'Railway Station',
+    'S.D. Jain Circle',
+    'S.V.N.I.T.',
+    'Sachin GIDC Junction',
+    'Sachin Railway Station',
+    'Sahara Darwaja',
+    'Saroli',
+    'Sarthana Nature Park',
+    'Simada Naka',
+    'Sosiyo Circle',
+    'Umabhavan',
+    'Umra Food Park',
+    'Umra Gaam',
     'Umra Gaam Brts',
     'Umra Health Centre',
-    'Umra Food Park',
-    'Umabhavan',
-    'Utran Power House',
+    'Umra Naka',
     'Utran Lake Garden',
-    'Utran Railway Station',
-    'Community Hall Utran',
+    'Utran Power House',
+    'Utran R.O.B. Bridge',
     'Utran R.O.B. Bridge Brts',
-    'Railway Station',
-    'S.V.N.I.T.',
-    'Umra Gaam',
-    'Pal R.T.O.',
-    'Adajan Patia',
-    'Adajan Gam',
-    'Piplod',
+    'Utran Railway Station',
+    'Vanmali Junction',
     'Vesu VIP Road',
-    'Chowk Bazar',
-    'Varachha BRTS',
-    'Katargam Darwaja',
-    'Sahara Darwaja',
-    'Athwa Gate',
-  ];
+    'VNSGU Circle',
+    "Magadalla 't' Juntion"];
 
   // Popular list shown when query is empty
   final List<String> _popularStops = [
@@ -57,6 +90,8 @@ class _SelectStopScreenState extends State<SelectStopScreen> {
     'Pal R.T.O.',
     'Adajan Patia',
     'Vesu VIP Road',
+    'ONGC Colony',
+    'Sarthana Nature Park',
   ];
 
   List<String> _filteredStops = [];
@@ -112,15 +147,37 @@ class _SelectStopScreenState extends State<SelectStopScreen> {
   }
 
   void _filterStops(String query) {
+    final String otherStop = _isFromFocused
+        ? controller.toStop.value
+        : controller.fromStop.value;
+
     if (query.isEmpty) {
       setState(() {
-        _filteredStops = List.from(_popularStops);
+        _filteredStops = _popularStops
+            .where((stop) => stop != otherStop)
+            .toList();
       });
     } else {
+      final queryLower = query.toLowerCase();
+      // First, get exact/substring matches
+      final substringMatches = _suratStops
+          .where((stop) =>
+              stop.toLowerCase().contains(queryLower) &&
+              stop != otherStop)
+          .toList();
+      
+      // Also get stops starting with the first letter to match prefix groupings (e.g. "Umra" shows "Umabhavan" and "Utran")
+      final List<String> prefixMatches = [];
+      if (queryLower.isNotEmpty) {
+        final firstChar = queryLower[0];
+        prefixMatches.addAll(_suratStops.where((stop) =>
+            stop.toLowerCase().startsWith(firstChar) &&
+            stop != otherStop &&
+            !substringMatches.contains(stop)));
+      }
+      
       setState(() {
-        _filteredStops = _suratStops
-            .where((stop) => stop.toLowerCase().contains(query.toLowerCase()))
-            .toList();
+        _filteredStops = [...substringMatches, ...prefixMatches];
       });
     }
   }
@@ -320,7 +377,7 @@ class _SelectStopScreenState extends State<SelectStopScreen> {
                   onChanged: onChanged,
                   style: GoogleFonts.inter(
                     color: Colors.black,
-                    fontSize: 16,
+                    fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
                   decoration: InputDecoration(
@@ -329,7 +386,7 @@ class _SelectStopScreenState extends State<SelectStopScreen> {
                     hintText: label,
                     hintStyle: GoogleFonts.inter(
                       color: const Color(0xFF9CA3AF),
-                      fontSize: 16,
+                      fontSize: 18,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
